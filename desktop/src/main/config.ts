@@ -19,7 +19,7 @@ export interface Destination {
 
 export interface Settings {
   layout: "year" | "year-month" | "original";
-  lang: "fr" | "en";
+  lang: string;
   everyTwoMonths: boolean;
 }
 
