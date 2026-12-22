@@ -1,0 +1,58 @@
+appId: com.liam.takeout.desktop
+productName: Takeout Exporter
+copyright: © Takeout Exporter
+
+directories:
+  output: dist-installers
+  buildResources: build
+
+# Seul le build applicatif est empaqueté ; les dépendances Node restent dans node_modules (embarqué par
+# electron-builder). Le processus principal (externalisé par electron-vite) les charge au runtime.
+files:
+  - out/**
+  - package.json
+
+# exiftool-vendored lance un binaire Perl qui ne peut pas s'exécuter depuis l'asar (archive en lecture seule) :
+# on le dé-packe dans app.asar.unpacked. (.exe = Windows, .pl = macOS/Linux ; selon la plateforme du build.)
+asarUnpack:
+  - node_modules/exiftool-vendored.pl/**
+  - node_modules/exiftool-vendored.exe/**
+
+# Chromium dédié et rclone embarqués en ressources (téléchargés + vérifiés au build, jamais committés).
+# Chaque runner CI ne récupère que le binaire de SA plateforme, donc le dossier ne contient que ce qu'il faut.
+extraResources:
+  - from: chromium
+    to: chromium
+  - from: rclone
+    to: rclone
+
+mac:
+  category: public.app-category.utilities
+  target:
+    - dmg
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Signature/notarisation optionnelles : actives seulement si un certificat est fourni (CSC_LINK/CSC_KEY_PASSWORD).
+  gatekeeperAssess: false
+
+win:
+  target:
+    - nsis
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+
+linux:
+  category: Utility
+  target:
+    - AppImage
+    - deb
+
+# Mises à jour auto via GitHub Releases (inactives tant que le dépôt/les releases ne sont pas publics).
+publish:
+  provider: github
+  owner: LiamJ74
+  repo: takeout-exporter
+  releaseType: draft

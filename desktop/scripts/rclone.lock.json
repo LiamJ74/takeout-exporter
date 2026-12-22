@@ -1,0 +1,10 @@
+{
+  "version": "v1.70.3",
+  "baseUrl": "https://downloads.rclone.org",
+  "archives": {
+    "osx-arm64": { "file": "rclone-v1.70.3-osx-arm64.zip", "sha256": "14a9c5eb9f699a749470c898974412092eee204d74d3395486e3307c255021f7" },
+    "osx-amd64": { "file": "rclone-v1.70.3-osx-amd64.zip", "sha256": "1616b25d5c5fd07a52498d09480a4fdbeb42e0d21cd3246d2d7df5dddd5ce35a" },
+    "linux-amd64": { "file": "rclone-v1.70.3-linux-amd64.zip", "sha256": "7d69057e69385f6514a9684c7eaa424d972096b130284bb34dd967c4ed4f9dad" },
+    "windows-amd64": { "file": "rclone-v1.70.3-windows-amd64.zip", "sha256": "1c75923b4d3f0b3d1faf16447a442b5aaed0cfc32997b3381eb96fd087603a30" }
+  }
+}

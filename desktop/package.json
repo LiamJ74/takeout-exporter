@@ -1,0 +1,40 @@
+{
+  "name": "takeout-exporter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Récupérez vos photos et envoyez-les où vous voulez.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "fetch-chromium": "node scripts/fetch-chromium.mjs",
+    "proto": "tsx scripts/proto-login.ts",
+    "fetch-rclone": "node scripts/fetch-rclone.mjs",
+    "engine": "tsx scripts/run-engine.ts",
+    "dev:app": "electron-vite dev",
+    "build:app": "electron-vite build",
+    "dist": "electron-vite build && electron-builder",
+    "dist:dir": "electron-vite build && electron-builder --dir"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/tar-stream": "^3.1.5",
+    "electron": "^45.7.0",
+    "electron-updater": "^6.6.2",
+    "electron-vite": "^4.0.0",
+    "happy-dom": "^21.0.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^7.1.12",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@material/web": "^2.5.0",
+    "exiftool-vendored": "^30.4.0",
+    "lit": "^3.3.3",
+    "playwright-core": "^1.66.0",
+    "tar-stream": "^3.3.0"
+  },
+  "main": "out/main/app.js",
+  "author": "LiamJ74"
+}

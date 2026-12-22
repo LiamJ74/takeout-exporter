@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- export arrow rising out of a tray, inside the 66dp safe zone -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,30 L68,46 L58,46 L58,64 L50,64 L50,46 L40,46 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M38,68 L46,68 L46,74 L62,74 L62,68 L70,68 L70,78 L38,78 Z" />
+</vector>

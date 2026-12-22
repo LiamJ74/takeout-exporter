@@ -1,0 +1,9 @@
+{
+  "revision": 1769402,
+  "sha256": {
+    "Mac": "bb41e0698b5d9b4632b06781d1cb97b97723dfc92c6ba64106f6ab7a840280ae",
+    "Mac_Arm": "876709ce761eacacc0f4b23d40383bc29ffff032709656246eb3da122c503320",
+    "Win_x64": "ad19f699f8dba640ad6aa15386edffd1cbd24ee69f428e3ed61bd0df86d0f47e",
+    "Linux_x64": "b292ff694dc75f2bb5974c4e1fb54abe67ebf988a29adf2ed0da90ad193aef60"
+  }
+}

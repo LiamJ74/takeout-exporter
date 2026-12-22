@@ -1,0 +1,25 @@
+# --- Desktop (Electron / Node) ---
+desktop/node_modules/
+desktop/out/
+desktop/dist/
+desktop/proto-out/
+desktop/chromium/
+desktop/rclone/
+desktop/build/
+
+# --- Android / Gradle ---
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.cxx/
+android/captures/
+android/*.iml
+
+# --- SDD scratch ---
+**/.superpowers/
+
+# --- Éditeurs / OS ---
+.idea/
+.vscode/
+.DS_Store
+*.log
