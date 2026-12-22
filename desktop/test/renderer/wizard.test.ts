@@ -63,6 +63,44 @@ describe("takeout-wizard", () => {
     expect(invoked.some(([ch, p]) => ch === "destinations/save" && (p as { name: string }).name === "mon-disque")).toBe(true);
   });
 
+  it("l'étape destinations propose un sélecteur de types groupé, FTP inclus", async () => {
+    const el = await mount(fakeApi([], { "destinations/list": [] }));
+    el.step = 2; await el.updateComplete;
+    const kinds = [...el.shadowRoot!.querySelectorAll("[data-kind]")].map((e) => e.getAttribute("data-kind"));
+    expect(kinds).toEqual(expect.arrayContaining(
+      ["local", "external", "sftp", "ftp", "webdav", "s3", "b2", "dropbox", "kdrive", "onedrive", "pcloud"],
+    ));
+    expect(el.shadowRoot!.textContent).toContain(fr["wizard.dest.group.cloud"]);
+    expect(el.shadowRoot!.textContent).toContain(fr["wizard.dest.kind.ftp"]);
+  });
+
+  it("sélectionner un type cloud révèle le champ secret et enregistre le bon kind", async () => {
+    const invoked: Array<[string, unknown]> = [];
+    const el = await mount(fakeApi(invoked, { "destinations/list": [] }));
+    el.step = 2; await el.updateComplete;
+    el.shadowRoot!.querySelector<HTMLElement>('[data-kind="s3"]')!.click();
+    await el.updateComplete;
+    const name = el.shadowRoot!.querySelector<HTMLInputElement>("[data-new-name]")!;
+    const fs = el.shadowRoot!.querySelector<HTMLInputElement>("[data-new-fs]")!;
+    const secret = el.shadowRoot!.querySelector<HTMLInputElement>("[data-new-secret]")!;
+    expect(secret).not.toBeNull();
+    name.value = "backup"; name.dispatchEvent(new Event("input"));
+    fs.value = "s3remote:bucket"; fs.dispatchEvent(new Event("input"));
+    secret.value = "sk"; secret.dispatchEvent(new Event("input"));
+    el.shadowRoot!.querySelector<HTMLButtonElement>("[data-add-dest]")!.click();
+    await el.updateComplete; await Promise.resolve();
+    expect(invoked).toContainEqual(["destinations/save", { name: "backup", kind: "s3", fs: "s3remote:bucket", secret: "sk" }]);
+  });
+
+  it("sélectionner kDrive affiche l'ID de drive et le jeton", async () => {
+    const el = await mount(fakeApi([], { "destinations/list": [] }));
+    el.step = 2; await el.updateComplete;
+    el.shadowRoot!.querySelector<HTMLElement>('[data-kind="kdrive"]')!.click();
+    await el.updateComplete;
+    expect(el.shadowRoot!.textContent).toContain(fr["wizard.dest.kdrive.drive.label"]);
+    expect(el.shadowRoot!.querySelector("[data-new-secret]")).not.toBeNull();
+  });
+
   it("Lancer enregistre le rangement choisi puis démarre la campagne", async () => {
     const invoked: Array<[string, unknown]> = [];
     const el = await mount(fakeApi(invoked, { "destinations/list": [{ name: "disque", kind: "local", fs: "/x" }] }));

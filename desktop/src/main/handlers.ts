@@ -45,7 +45,7 @@ export function buildHandlers(deps: HandlerDeps): { handlers: Handlers; validato
     "campaign/cancel": async () => { deps.campaign.cancel(); return { cancelled: true }; },
   };
 
-  const KINDS = new Set(["local", "sftp", "webdav", "s3", "b2", "dropbox", "kdrive", "onedrive", "pcloud"]);
+  const KINDS = new Set(["local", "external", "sftp", "ftp", "webdav", "s3", "b2", "dropbox", "kdrive", "onedrive", "pcloud"]);
   const LAYOUTS = new Set(["year", "year-month", "original"]);
   const LANGS = new Set(["fr","en","es","pt","pt-BR","it","ro","de","nl","sv","da","nb","fi","ru","uk","pl","cs","el","hu","tr","ar","he","hi","th","vi","id","ja","ko","zh-CN","zh-TW"]);
   const validators: Validators = {

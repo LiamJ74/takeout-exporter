@@ -8,6 +8,30 @@ type T = (key: string, vars?: Record<string, string | number>) => string;
 interface PublicDest { name: string; kind: string; fs: string }
 export type Layout = "year" | "year-month" | "original";
 
+/** Catalogue de destinations partagé (mêmes types/groupes que l'app Android ; extras desktop via rclone). */
+type Shape = "folder" | "remote" | "kdrive";
+const DEST_GROUPS: { group: string; kinds: string[] }[] = [
+  { group: "disk", kinds: ["local", "external"] },
+  { group: "nas", kinds: ["sftp", "ftp", "webdav"] },
+  { group: "cloud", kinds: ["s3", "b2", "dropbox", "kdrive", "onedrive", "pcloud"] },
+];
+function shapeOf(kind: string): Shape {
+  if (kind === "local" || kind === "external") return "folder";
+  if (kind === "kdrive") return "kdrive";
+  return "remote";
+}
+function helpKeyOf(kind: string): string {
+  switch (kind) {
+    case "local": return "wizard.dest.folder.help.local";
+    case "external": return "wizard.dest.folder.help.external";
+    case "sftp": return "wizard.dest.remote.help.sftp";
+    case "ftp": return "wizard.dest.remote.help.ftp";
+    case "webdav": return "wizard.dest.remote.help.webdav";
+    case "kdrive": return "wizard.dest.remote.help.kdrive";
+    default: return "wizard.dest.remote.help.cloud"; // s3, b2, dropbox, onedrive, pcloud
+  }
+}
+
 @customElement("takeout-wizard")
 export class TakeoutWizard extends LitElement {
   @property({ attribute: false }) api!: Api;
@@ -37,6 +61,14 @@ export class TakeoutWizard extends LitElement {
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #c4c6d0; }
     .dot.on { background: #4355b9; }
     .ok { color: #2e6b35; } .ko { color: #ba1a1a; }
+    .adder { display: flex; flex-direction: column; margin-top: 16px; }
+    .grp { font-size: .8rem; color: #45464f; margin: 14px 0 6px; }
+    .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #c4c6d0; border-radius: 20px; padding: 8px 14px; background: #fff; cursor: pointer; font-size: .9rem; color: #1b1b1f; }
+    .chip[aria-pressed="true"] { border-color: #4355b9; background: #eef0ff; color: #121735; }
+    .fld { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: .8rem; color: #45464f; }
+    .fld input { font: inherit; padding: 10px 12px; border: 1px solid #c4c6d0; border-radius: 10px; color: #1b1b1f; }
+    .help { margin-top: 8px; }
   `;
 
   protected firstUpdated(_c: PropertyValues): void {
@@ -61,6 +93,14 @@ export class TakeoutWizard extends LitElement {
     await this.api.invoke("destinations/save", { ...this.draft });
     this.draft = { name: "", kind: "local", fs: "", secret: "" };
     await this.loadDestinations();
+  }
+
+  /** Changer de type remet les champs dépendants à zéro (pas de secret collé d'un autre type). */
+  private selectKind(kind: string): void { this.draft = { ...this.draft, kind, fs: "", secret: "" }; }
+
+  private async pickFolder(): Promise<void> {
+    const r = (await this.api.invoke("dialog/folder")) as { path?: string } | null;
+    if (r?.path) this.draft = { ...this.draft, fs: r.path };
   }
 
   private async testDest(name: string): Promise<void> {
@@ -111,11 +151,7 @@ export class TakeoutWizard extends LitElement {
                 <button class="tonal" data-test-dest @click=${() => this.testDest(d.name)}>${t("wizard.dest.test")}</button>
               </div>`)}
           </div>
-          <div class="card" style="flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px;">
-            <input data-new-name placeholder="Nom" .value=${this.draft.name} @input=${(e: Event) => { this.draft = { ...this.draft, name: (e.target as HTMLInputElement).value }; }} />
-            <input data-new-fs placeholder="Chemin ou remote rclone" .value=${this.draft.fs} @input=${(e: Event) => { this.draft = { ...this.draft, fs: (e.target as HTMLInputElement).value }; }} />
-            <button class="filled" data-add-dest @click=${() => this.addDest()}>${t("wizard.dest.add")}</button>
-          </div>`;
+          ${this.renderAdder()}`;
       case 3: {
         const opt = (value: Layout, key: string) => html`
           <div class="opt" role="radio" aria-checked=${this.layout === value} @click=${() => { this.layout = value; }}>${t(key)}</div>`;
@@ -127,6 +163,41 @@ export class TakeoutWizard extends LitElement {
           <p class="meta">${t(`wizard.organize.${this.layout === "year-month" ? "yearMonth" : this.layout}`)}</p>
           <ul>${this.destinations.map((d) => html`<li>${d.name}</li>`)}</ul>`;
     }
+  }
+
+  private renderAdder() {
+    const t = this.t;
+    const d = this.draft;
+    const shape = shapeOf(d.kind);
+    const set = (patch: Partial<typeof d>) => { this.draft = { ...this.draft, ...patch }; };
+    return html`
+      <div class="adder">
+        <p class="meta">${t("wizard.dest.subtitle")}</p>
+        ${DEST_GROUPS.map((g) => html`
+          <div class="grp">${t(`wizard.dest.group.${g.group}`)}</div>
+          <div class="kinds">
+            ${g.kinds.map((k) => html`
+              <button class="chip" data-kind=${k} aria-pressed=${d.kind === k} @click=${() => this.selectKind(k)}>${t(`wizard.dest.kind.${k}`)}</button>`)}
+          </div>`)}
+        <label class="fld"><span>${t("wizard.dest.name.label")}</span>
+          <input data-new-name placeholder=${t("wizard.dest.name.ph")} .value=${d.name} @input=${(e: Event) => set({ name: (e.target as HTMLInputElement).value })} /></label>
+        ${shape === "folder" ? html`
+          <label class="fld"><span>${t("wizard.dest.folder.label")}</span>
+            <input data-new-fs .value=${d.fs} @input=${(e: Event) => set({ fs: (e.target as HTMLInputElement).value })} /></label>
+          <button class="tonal" data-pick-folder @click=${() => this.pickFolder()}>${t("wizard.dest.folder.pick")}</button>`
+        : shape === "kdrive" ? html`
+          <label class="fld"><span>${t("wizard.dest.kdrive.drive.label")}</span>
+            <input data-new-fs placeholder=${t("wizard.dest.kdrive.drive.ph")} .value=${d.fs} @input=${(e: Event) => set({ fs: (e.target as HTMLInputElement).value })} /></label>
+          <label class="fld"><span>${t("wizard.dest.kdrive.token.label")}</span>
+            <input data-new-secret type="password" .value=${d.secret} @input=${(e: Event) => set({ secret: (e.target as HTMLInputElement).value })} /></label>`
+        : html`
+          <label class="fld"><span>${t("wizard.dest.remote.label")}</span>
+            <input data-new-fs placeholder=${t("wizard.dest.remote.ph")} .value=${d.fs} @input=${(e: Event) => set({ fs: (e.target as HTMLInputElement).value })} /></label>
+          <label class="fld"><span>${t("wizard.dest.remote.secret.label")}</span>
+            <input data-new-secret type="password" .value=${d.secret} @input=${(e: Event) => set({ secret: (e.target as HTMLInputElement).value })} /></label>`}
+        <p class="meta help">${t(helpKeyOf(d.kind))}</p>
+        <button class="filled" data-add-dest @click=${() => this.addDest()}>${t("wizard.dest.add")}</button>
+      </div>`;
   }
 }
 
